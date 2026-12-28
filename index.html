@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="description" content="Portal Administrasi Guru SD Negeri Kapuk 01 — Absensi, Daftar Nilai, Leger, dan Buku Piket." />
+  <meta name="theme-color" content="#0b57d0" />
+
+  <title>Portal Administrasi Guru — SD Negeri Kapuk 01</title>
+
+  <!-- Favicon & Ikon Layar Utama -->
+  <link rel="icon" type="image/png" href="logo-sdnkapuk01.png" />
+  <link rel="shortcut icon" type="image/png" href="logo-sdnkapuk01.png" />
+  <link rel="apple-touch-icon" href="logo-sdnkapuk01.png" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    /* Frame penuh untuk Google Apps Script Web App */
+    #gas-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: #f1f5f9;
+      z-index: 1;
+    }
+
+    /* Overlay loading sementara iframe dimuat */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      background: linear-gradient(135deg, #0b57d0 0%, #1d4ed8 55%, #0f172a 100%);
+      color: #ffffff;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #loading-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background-color: #ffffff;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .loader-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .loader-subtitle {
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-top: 4px;
+    }
+
+    .fallback-note {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    .fallback-note a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #0b57d0;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Loading Awal -->
+  <div id="loading-overlay" aria-live="polite">
+    <div class="logo-wrap">
+      <img
+        src="logo-sdnkapuk01.png"
+        alt="Logo SD Negeri Kapuk 01"
+        onerror="this.style.display='none';"
+      />
+    </div>
+    <div>
+      <div class="loader-title">Portal Administrasi Guru</div>
+      <div class="loader-subtitle">SD Negeri Kapuk 01</div>
+    </div>
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="fallback-note" class="fallback-note">
+      Halaman membutuhkan waktu lebih lama untuk dimuat. Pastikan koneksi stabil atau buka langsung tautan aplikasi:
+      <br />
+      <a id="direct-link" href="https://script.google.com/macros/s/AKfycbxufAHus-j5_Jm5HMJOw_JzKUpXmZsZIzoyv_5s6UAMGjNqnWP4g6GBjEU8NZgYpUYO/exec" target="_self" rel="noopener">
+        Buka Portal Langsung
+      </a>
+    </div>
+  </div>
+
+  <!-- Iframe Google Apps Script -->
+  <iframe
+    id="gas-frame"
+    title="Portal Administrasi Guru SD Negeri Kapuk 01"
+    allow="clipboard-read; clipboard-write; fullscreen"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <script>
+    (function () {
+      const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxufAHus-j5_Jm5HMJOw_JzKUpXmZsZIzoyv_5s6UAMGjNqnWP4g6GBjEU8NZgYpUYO/exec';
+      const iframe = document.getElementById('gas-frame');
+      const overlay = document.getElementById('loading-overlay');
+      const fallbackNote = document.getElementById('fallback-note');
+      const directLink = document.getElementById('direct-link');
+
+      // Teruskan query parameter dari URL GitHub Pages ke URL GAS (jika ada)
+      function buildTargetUrl() {
+        try {
+          const search = window.location.search || '';
+          if (!search) return GAS_WEBAPP_URL;
+          const sep = GAS_WEBAPP_URL.includes('?') ? '&' : '?';
+          return GAS_WEBAPP_URL + sep + search.replace(/^\?/, '');
+        } catch (err) {
+          return GAS_WEBAPP_URL;
+        }
+      }
+
+      const targetUrl = buildTargetUrl();
+      directLink.href = targetUrl;
+
+      let loaded = false;
+      function hideOverlay() {
+        if (loaded) return;
+        loaded = true;
+        overlay.classList.add('is-hidden');
+        setTimeout(function () {
+          overlay.style.display = 'none';
+        }, 400);
+      }
+
+      iframe.addEventListener('load', hideOverlay);
+      iframe.src = targetUrl;
+
+      // Jika dalam 10 detik belum selesai, tampilkan tombol pintas langsung
+      setTimeout(function () {
+        if (!loaded) {
+          fallbackNote.style.display = 'block';
+        }
+      }, 10000);
+    })();
+  </script>
+</body>
+</html>
